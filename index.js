@@ -13,7 +13,7 @@
  *  - 计数隔离：counter key = `char:<characterId>:<chatId>` 或 `group:<groupId>:<chatId>`，
  *    每个 key 独立记录 lastFloor / exports / lastExportAt。切卡、切换历史聊天互不干扰。
  *  - 楼层定义：与酒馆界面楼号（mesid）一致 = 消息数组索引，0 起；
- *    取最后一条可见（非 is_system）消息的索引，脚本注入的隐藏楼不占楼号。
+ *    取最后一条消息真实数组索引（is_system 隐藏楼同样占楼号，支持 floorOffset 校准偏移）。
  *  - 触发判定：floor - lastFloor >= interval 时导出，导出成功后 lastFloor = floor。
  *    首次见到某个 key 时把 lastFloor 初始化为当前楼层（不立刻补导历史）。
  *  - 导出内容：优先走 /api/chats/export（服务端 jsonl 原文 / txt 渲染），失败回退到
