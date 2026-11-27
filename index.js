@@ -58,7 +58,8 @@ let busy = false;
  * ------------------------------------------------------------------ */
 
 function ctx() {
-    const context = window.SillyTavern?.getContext?.();
+    const root = typeof window !== 'undefined' ? window : globalThis;
+    const context = root.SillyTavern?.getContext?.();
     if (!context) throw new Error(`[${MODULE_NAME}] SillyTavern context 不可用`);
     return context;
 }
@@ -1366,19 +1367,48 @@ function onReady() {
     }
 }
 
-(function bootstrap() {
-    try {
-        const context = ctx();
-        const { eventSource, eventTypes } = context;
-        if (eventSource?.once && eventTypes?.APP_READY) {
-            eventSource.once(eventTypes.APP_READY, onReady);
-        } else {
-            onReady();
+if (typeof window !== 'undefined') {
+    (function bootstrap() {
+        try {
+            const context = ctx();
+            const { eventSource, eventTypes } = context;
+            if (eventSource?.once && eventTypes?.APP_READY) {
+                eventSource.once(eventTypes.APP_READY, onReady);
+            } else {
+                onReady();
+            }
+        } catch (e) {
+            console.error(`[${MODULE_NAME}] bootstrap failed`, e);
         }
-    } catch (e) {
-        console.error(`[${MODULE_NAME}] bootstrap failed`, e);
-    }
-})();
+    })();
 
-// 供调试使用
-window.chatAutoBackup = { runBackup, refreshPanel, settings, currentIdentity };
+    // 供调试使用
+    window.chatAutoBackup = { runBackup, refreshPanel, settings, currentIdentity };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        MODULE_NAME,
+        EXT_VERSION,
+        SEPARATOR,
+        DEFAULT_SETTINGS,
+        settings,
+        safeFileName,
+        timestampSlug,
+        currentIdentity,
+        countHidden,
+        sliceEnd,
+        chatCreatedDateSlug,
+        chatFolderName,
+        backupPathSegments,
+        buildFileName,
+        getCounter,
+        intervalValue,
+        shouldExport,
+        pendingSegments,
+        formatSegments,
+        remainingFloors,
+        buildHeaderLine,
+        serializeLocalChat,
+    };
+}
