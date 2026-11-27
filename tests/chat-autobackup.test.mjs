@@ -144,7 +144,7 @@ test('sliceEnd enforces hard cap of 50 even if swallowHidden is configured to 99
 
 test('sliceEnd handles empty message array safely', () => {
     installMockContext({ chat: [] });
-    assert.equal(cab.sliceEnd([], 50), 0);
+    assert.deepEqual(cab.sliceEnd([], 50), { end: 0, swallowed: 0 });
 });
 
 // ============================================================================

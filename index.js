@@ -159,11 +159,11 @@ function countHidden(messages) {
 /**
  * 切片终点：截止到楼号 target（含）=> 索引 [0, target+1)。
  * 可选向后吞并紧随的隐藏楼，但有硬上限（默认 0，绝不吞并）：
- * 星光旅途这类 MVU 卡会连续注入上百条隐藏楼，无上限吞并会把 50 楼的切片膨胀成整档。
+ * 重度 MVU 状态变量卡会连续注入上百条隐藏楼，无上限吞并会把 50 楼的切片膨胀成整档。
  */
 function sliceEnd(messages, target) {
     const len = Array.isArray(messages) ? messages.length : 0;
-    if (len === 0) return 0;
+    if (len === 0) return { end: 0, swallowed: 0 };
     const cap = Math.max(0, Math.min(50, Number(settings().swallowHidden) || 0));
     let end = Math.max(0, Math.min(Number(target) + 1, len));
     let swallowed = 0;
